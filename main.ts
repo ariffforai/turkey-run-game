@@ -35,9 +35,13 @@ if (!existsSync(join(here, 'game', 'index.html'))) {
 }
 
 // Start from a clean output directory so a stale file from an earlier run
-// can never leak into this entry.
-rmSync(out, { recursive: true, force: true });
-mkdirSync(out, { recursive: true });
+// can never leak into this entry. Clear the directory's CONTENTS only and
+// never remove the directory itself: in the grader /output is a mounted
+// volume, and removing the mount point fails with EBUSY (exit 1).
+if (!existsSync(out)) mkdirSync(out, { recursive: true });
+for (const name of readdirSync(out)) {
+  rmSync(join(out, name), { recursive: true, force: true });
+}
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
